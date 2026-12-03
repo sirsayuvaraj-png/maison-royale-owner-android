@@ -20,8 +20,27 @@ jobs:
       - name: Extract Android project
         run: |
           unzip -q Maison_Royale_Owner_Android_Project.zip
-          cd MaisonRoyaleOwnerAndroid
-          echo "PROJECT_DIR=$PWD" >> $GITHUB_ENV
+          echo "PROJECT_DIR=$PWD/MaisonRoyaleOwnerAndroid" >> $GITHUB_ENV
+
+      - name: Fix Java and Kotlin versions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("MaisonRoyaleOwnerAndroid/app/build.gradle")
+          s = p.read_text()
+          fix = """android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          """
+          if "jvmTarget = '17'" not in s:
+              s = s.replace("android {\n", fix, 1)
+              p.write_text(s)
+          PY
 
       - name: Build APK
         run: |
