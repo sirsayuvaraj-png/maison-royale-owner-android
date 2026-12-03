@@ -1,0 +1,35 @@
+
+name: Build Maison Royale Owner APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Android project
+        run: |
+          unzip -q Maison_Royale_Owner_Android_Project.zip
+          cd MaisonRoyaleOwnerAndroid
+          echo "PROJECT_DIR=$PWD" >> $GITHUB_ENV
+
+      - name: Build APK
+        run: |
+          cd "$PROJECT_DIR"
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Maison-Royale-Owner-APK
+          path: MaisonRoyaleOwnerAndroid/app/build/outputs/apk/debug/app-debug.apk
